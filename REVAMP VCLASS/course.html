@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PENGEMBANGAN PROGRAM PELATIHAN TEKNOLOGI INFORMASI | VClass UNILA</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --primary: #003366;
+            --primary-dark: #002244;
+            --accent: #ffcc00;
+            --accent-hover: #e6b800;
+            --bg-body: #f3f4f6;
+            --bg-card: #ffffff;
+            --text-main: #1f2937;
+            --text-muted: #6b7280;
+            --border: #e5e7eb;
+            --sidebar-width: 260px;
+            --header-height: 70px;
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            --radius: 12px;
+            --transition: all 0.3s ease;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .flex { display: flex; }
+        .items-center { align-items: center; }
+        .justify-between { justify-content: space-between; }
+        .hidden { display: none !important; }
+        
+        /* --- Sidebar (Identical to Dashboard) --- */
+        .sidebar {
+            width: var(--sidebar-width);
+            background-color: var(--primary);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            height: 100vh;
+            left: 0;
+            top: 0;
+            z-index: 50;
+            transition: var(--transition);
+        }
+
+        .brand {
+            height: var(--header-height);
+            display: flex;
+            align-items: center;
+            padding: 0 24px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            font-size: 1.25rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            text-decoration: none;
+            color: white;
+        }
+        .brand i { margin-right: 10px; color: var(--accent); }
+
+        .nav-menu { flex: 1; overflow-y: auto; padding: 20px 0; }
+
+        .nav-item { position: relative; }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            padding: 12px 24px;
+            color: rgba(255,255,255,0.8);
+            text-decoration: none;
+            transition: var(--transition);
+            font-size: 0.95rem;
+            cursor: pointer;
+        }
+
+        .nav-link:hover, .nav-link.active {
+            color: white;
+            background-color: rgba(255,255,255,0.1);
+            border-left: 4px solid var(--accent);
+        }
+
+        .nav-link i { width: 24px; margin-right: 12px; text-align: center; }
+        .nav-link .arrow { margin-left: auto; font-size: 0.75rem; transition: transform 0.3s; }
+        
+        .submenu {
+            background-color: rgba(0,0,0,0.2);
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s ease;
+        }
+        .nav-item.open .submenu { max-height: 500px; }
+        .nav-item.open .arrow { transform: rotate(180deg); }
+
+        .submenu-link {
+            display: block;
+            padding: 10px 24px 10px 60px;
+            color: rgba(255,255,255,0.7);
+            text-decoration: none;
+            font-size: 0.85rem;
+        }
+        .submenu-link:hover { color: white; }
+
+        .user-mini {
+            padding: 20px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .user-mini img {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid var(--accent);
+        }
+
+        /* --- Main Wrapper --- */
+        .main-wrapper {
+            margin-left: var(--sidebar-width);
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            transition: var(--transition);
+        }
+
+        /* --- Top Header (Identical) --- */
+        .top-header {
+            height: var(--header-height);
+            background-color: var(--bg-card);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 30px;
+        }
+
+        .toggle-sidebar {
+            display: none;
+            background: none;
+            border: none;
+            font-size: 1.25rem;
+            color: var(--text-muted);
+            cursor: pointer;
+            margin-right: 15px;
+        }
+
+        .breadcrumb-nav {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+        
+        .breadcrumb-nav a { color: var(--primary); text-decoration: none; font-weight: 500; }
+        .breadcrumb-nav a:hover { text-decoration: underline; }
+        .breadcrumb-nav i { font-size: 0.7rem; }
+
+        .header-actions { display: flex; align-items: center; gap: 20px; }
+
+        .icon-btn {
+            position: relative;
+            background: none;
+            border: none;
+            font-size: 1.2rem;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+        .icon-btn:hover { color: var(--primary); }
+
+        .badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background-color: #ef4444;
+            color: white;
+            font-size: 0.65rem;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+        }
+
+        /* --- Content Scroll --- */
+        .content-scroll {
+            flex: 1;
+            overflow-y: auto;
+            padding: 0;
+        }
+
+        /* --- Hero / Welcome Banner --- */
+        .course-hero {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            padding: 50px 40px;
+            position: relative;
+            overflow: hidden;
+            border-bottom: 5px solid var(--accent);
+        }
+
+        /* Abstract shapes for modern look */
+        .course-hero::before {
+            content: '';
+            position: absolute;
+            top: -50px;
+            right: -50px;
+            width: 300px;
+            height: 300px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 50%;
+        }
+        .course-hero::after {
+            content: '';
+            position: absolute;
+            bottom: -80px;
+            left: 20%;
+            width: 400px;
+            height: 400px;
+            background: rgba(255,255,255,0.03);
+            border-radius: 50%;
+        }
+
+        .hero-content { position: relative; z-index: 2; }
+
+        .faculty-tag {
+            display: inline-block;
+            background: var(--accent);
+            color: var(--primary-dark);
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-weight: 700;
+            font-size: 0.85rem;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .hero-title {
+            font-size: 2.2rem;
+            font-weight: 800;
+            line-height: 1.2;
+            margin-bottom: 15px;
+            max-width: 800px;
+        }
+
+        .hero-subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            font-weight: 300;
+        }
+
+        /* --- Course Content Container --- */
+        .course-container {
+            padding: 40px;
+            display: grid;
+            grid-template-columns: 1fr 350px;
+            gap: 40px;
+            align-items: flex-start;
+        }
+
+        /* --- Main Content (Meetings) --- */
+        .meetings-list { display: flex; flex-direction: column; gap: 20px; }
+
+        .meeting-card {
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow-sm);
+            overflow: hidden;
+            transition: var(--transition);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .meeting-card:hover {
+            box-shadow: var(--shadow-md);
+            transform: translateY(-2px);
+        }
+
+        .meeting-header {
+            padding: 20px 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            border-bottom: 1px solid transparent;
+            transition: background 0.2s;
+        }
+
+        .meeting-header:hover { background-color: #f9fafb; }
+
+        .meeting-header-left { display: flex; align-items: center; gap: 15px; }
+
+        .meeting-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 10px;
+            background-color: rgba(0, 51, 102, 0.1);
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            font-weight: 700;
+        }
+
+        .meeting-title { font-size: 1.05rem; font-weight: 600; color: var(--text-main); }
+        .meeting-meta { font-size: 0.8rem; color: var(--text-muted); margin-top: 4px; }
+
+        .status-badge {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        
+        .status-completed { background-color: #dcfce7; color: #166534; }
+        .status-current { background-color: #dbeafe; color: #1e40af; border: 1px solid #93c5fd; }
+        .status-upcoming { background-color: #f3f4f6; color: #6b7280; }
+
+        .meeting-body {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s ease, padding 0.4s ease;
+            padding: 0 25px;
+            background-color: #fafafa;
+        }
+
+        .meeting-card.open .meeting-body {
+            max-height: 500px;
+            padding: 20px 25px;
+            border-top: 1px solid var(--border);
+        }
+
+        .meeting-card.open .meeting-header { border-bottom: 1px solid var(--border); }
+        .meeting-card.open .chevron { transform: rotate(180deg); }
+
+        .chevron { transition: transform 0.3s; color: var(--text-muted); }
+
+        .resource-list { list-style: none; }
+        .resource-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 0;
+            border-bottom: 1px dashed var(--border);
+            color: var(--primary);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+        .resource-item:last-child { border-bottom: none; }
+        .resource-item i { width: 24px; text-align: center; }
+        .resource-item:hover { text-decoration: underline; }
+
+
+        /* --- Sidebar Details (Right Side) --- */
+        .detail-sidebar { display: flex; flex-direction: column; gap: 25px; position: sticky; top: 20px; }
+
+        .detail-card {
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow-sm);
+            overflow: hidden;
+        }
+
+        .detail-card-header {
+            background: var(--primary);
+            color: white;
+            padding: 15px 20px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .detail-card-header i { color: var(--accent); }
+
+        .detail-card-body { padding: 20px; }
+
+        .info-row {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 15px;
+            font-size: 0.9rem;
+        }
+        .info-row:last-child { margin-bottom: 0; }
+        .info-row i { width: 20px; color: var(--text-muted); margin-right: 12px; margin-top: 3px; }
+        .info-label { font-weight: 600; color: var(--text-main); margin-right: 5px;}
+
+        .progress-ring-container { display: flex; flex-direction: column; align-items: center; padding: 10px 0; }
+        .progress-text { margin-top: 15px; font-size: 2rem; font-weight: 800; color: var(--primary); }
+        .progress-label { color: var(--text-muted); font-size: 0.85rem; margin-top: 5px; }
+
+        /* SVG Progress Ring */
+        .progress-ring-bg { stroke: #e5e7eb; }
+        .progress-ring-fill { 
+            stroke: var(--primary); 
+            stroke-linecap: round;
+            transform: rotate(-90deg);
+            transform-origin: 50% 50%;
+            transition: stroke-dashoffset 1s ease;
+        }
+
+        /* Mobile Responsive */
+        @media (max-width: 1024px) {
+            .course-container { grid-template-columns: 1fr; }
+            .detail-sidebar { position: static; display: grid; grid-template-columns: 1fr 1fr; }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar { transform: translateX(-100%); }
+            .sidebar.active { transform: translateX(0); }
+            .main-wrapper { margin-left: 0; }
+            .toggle-sidebar { display: block; }
+            .course-hero { padding: 30px 20px; }
+            .hero-title { font-size: 1.5rem; }
+            .course-container { padding: 20px; gap: 20px; }
+            .detail-sidebar { grid-template-columns: 1fr; }
+            .breadcrumb-nav span { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Sidebar Navigation -->
+    <nav class="sidebar" id="sidebar">
+        <a href="dashboard.html" class="brand">
+            <i class="fa-solid fa-graduation-cap"></i> VClass UNILA
+        </a>
+
+        <div class="nav-menu">
+            <div class="nav-item">
+                <a href="dashboard.html" class="nav-link">
+                    <i class="fa-solid fa-gauge-high"></i> Dashboard
+                </a>
+            </div>
+            
+            <div class="nav-item">
+                <a href="dashboard.html" class="nav-link active">
+                    <i class="fa-solid fa-book-open"></i> My Courses
+                </a>
+            </div>
+
+            <div class="nav-item has-submenu">
+                <div class="nav-link" onclick="toggleSubmenu(this)">
+                    <i class="fa-solid fa-circle-info"></i> Info Vclass
+                    <i class="fa-solid fa-chevron-down arrow"></i>
+                </div>
+                <div class="submenu">
+                    <a href="#" class="submenu-link">Panduan VClass</a>
+                    <a href="#" class="submenu-link">Video Tutorial</a>
+                </div>
+            </div>
+
+            <div class="nav-item has-submenu">
+                <div class="nav-link" onclick="toggleSubmenu(this)">
+                    <i class="fa-solid fa-building-columns"></i> Faculties
+                    <i class="fa-solid fa-chevron-down arrow"></i>
+                </div>
+                <div class="submenu">
+                    <a href="#" class="submenu-link">FT (Engineering)</a>
+                    <a href="#" class="submenu-link">FEB (Economics)</a>
+                    <a href="#" class="submenu-link">FKIP (Education) - Current</a>
+                </div>
+            </div>
+
+            <div class="nav-item">
+                <a href="http://apps.unila.ac.id/" target="_blank" class="nav-link">
+                    <i class="fa-solid fa-envelope"></i> Email Unila
+                </a>
+            </div>
+        </div>
+
+        <div class="user-mini">
+            <img src="https://picsum.photos/seed/seftano/100/100" alt="User Avatar">
+            <div style="font-size: 0.9rem;">
+                <div style="font-weight: 600;">Seftano Dika K.</div>
+                <div style="font-size: 0.75rem; opacity: 0.7;">Student</div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content Wrapper -->
+    <div class="main-wrapper">
+        
+        <!-- Top Header -->
+        <header class="top-header">
+            <div class="flex items-center">
+                <button class="toggle-sidebar" onclick="toggleSidebar()">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+                
+                <div class="breadcrumb-nav">
+                    <a href="dashboard.html">My Courses</a>
+                    <i class="fa-solid fa-chevron-right"></i>
+                    <span>FKIP</span>
+                    <i class="fa-solid fa-chevron-right"></i>
+                    <span style="color: var(--text-main); font-weight: 500;">P3TI</span>
+                </div>
+            </div>
+
+            <div class="header-actions">
+                <button class="icon-btn" onclick="showToast('No new notifications')">
+                    <i class="fa-regular fa-bell"></i>
+                    <span class="badge hidden">0</span>
+                </button>
+                <button class="icon-btn" onclick="showToast('No new messages')">
+                    <i class="fa-regular fa-comment-dots"></i>
+                    <span class="badge hidden">0</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Scrollable Content -->
+        <main class="content-scroll">
+            
+            <!-- Hero Banner -->
+            <div class="course-hero">
+                <div class="hero-content">
+                    <div class="faculty-tag">FKIP - Fakultas Keguruan dan Ilmu Pendidikan</div>
+                    <h1 class="hero-title">PENGEMBANGAN PROGRAM PELATIHAN TEKNOLOGI INFORMASI</h1>
+                    <p class="hero-subtitle">
+                        <i class="fa-regular fa-calendar"></i> Tahun Akademik 2025/2026 &nbsp;&bull;&nbsp; 
+                        <i class="fa-regular fa-user"></i> Dosen Pengampu: Prof. Dr. Ahmad Fauzi, M.Pd.
+                    </p>
+                </div>
+            </div>
+
+            <div class="course-container">
+                
+                <!-- Main Column: Meetings List -->
+                <div class="meetings-list">
+                    
+                    <!-- Pertemuan 1 (Completed) -->
+                    <div class="meeting-card">
+                        <div class="meeting-header" onclick="toggleMeeting(this)">
+                            <div class="meeting-header-left">
+                                <div class="meeting-icon">1</div>
+                                <div>
+                                    <div class="meeting-title">PERTEMUAN 1: Pengantar Pengembangan Program Pelatihan</div>
+                                    <div class="meeting-meta"><i class="fa-regular fa-calendar-check"></i> 15 Feb 2026 - 10:00</div>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <span class="status-badge status-completed">Completed</span>
+                                <i class="fa-solid fa-chevron-down chevron"></i>
+                            </div>
+                        </div>
+                        <div class="meeting-body">
+                            <ul class="resource-list">
+                                <li><a href="#" class="resource-item"><i class="fa-solid fa-file-powerpoint text-red-500"></i> Materi Pengantar P3TI.pptx</a></li>
+                                <li><a href="#" class="resource-item"><i class="fa-solid fa-file-pdf text-red-500"></i> Buku Referensi Bab 1.pdf</a></li>
+                                <li><a href="#" class="resource-item"><i class="fa-solid fa-circle-question text-blue-500"></i> Tugas Refleksi Diri (Forum)</a></li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Pertemuan 2 (Completed) -->
+                    <div class="meeting-card">
+                        <div class="meeting-header" onclick="toggleMeeting(this)">
+                            <div class="meeting-header-left">
+                                <div class="meeting-icon">2</div>
+                                <div>
+                                    <div class="meeting-title">PERTEMUAN 2: Analisis Kebutuhan Pelatihan (TKN)</div>
+                                    <div class="meeting-meta"><i class="fa-regular fa-calendar-check"></i> 22 Feb 2026 - 10:00</div>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <span class="status-badge status-completed">Completed</span>
+                                <i class="fa-solid fa-chevron-down chevron"></i>
+                            </div>
+                        </div>
+                        <div class="meeting-body">
+                            <ul class="resource-list">
+                                <li><a href="#" class="resource-item"><i class="fa-solid fa-file-powerpoint text-red-500"></i> Metode Identifikasi Kebutuhan.pptx</a></li>
+                                <li><a href="#" class="resource-item"><i class="fa-solid fa-file-excel text-green-500"></i> Template TKN.xlsx</a></li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Pertemuan 3 (Current) -->
+                    <div class="meeting-card open">
+                        <div class="meeting-header" onclick="toggleMeeting(this)">
+                            <div class="meeting-header-left">
+                                <div class="meeting-icon" style="background-color: #dbeafe; color: #1e40af;">3</div>
+                                <div>
+                                    <div class="meeting-title" style="color: #1e40af;">PERTEMUAN 3: Desain Instruksional Pelatihan TI</div>
+                                    <div class="meeting-meta"><i class="fa-solid fa-clock"></i> Sedang Berlangsung</div>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <span class="status-badge status-current">Current</span>
+                                <i class="fa-solid fa-chevron-down chevron"></i>
+                            </div>
+                        </div>
+                        <div class="meeting-body" style="max-height: 500px; padding: 20px 25px; border-top: 1px solid var(--border);">
+                            <ul class="resource-list">
+                                <li><a href="#" class="resource-item"><i class="fa-solid fa-file-pdf text-red-500"></i> Modul Desain Instruksional.pdf</a></li>
+                                <li><a href="#" class="resource-item"><i class="fa-solid fa-link text-blue-500"></i> Link Zoom Meeting</a></li>
+                                <li><a href="#" class="resource-item"><i class="fa-solid fa-pen-to-square text-orange-500"></i> Ujian Tengah Semester (UTS)</a></li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Pertemuan 4-9 (Upcoming) -->
+                    <div class="meeting-card">
+                        <div class="meeting-header" onclick="toggleMeeting(this)">
+                            <div class="meeting-header-left">
+                                <div class="meeting-icon" style="opacity: 0.5;">4</div>
+                                <div style="opacity: 0.7;">
+                                    <div class="meeting-title">PERTEMUAN 4: Pengembangan Materi Ajar Digital</div>
+                                    <div class="meeting-meta"><i class="fa-regular fa-calendar"></i> 8 Mar 2026</div>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <span class="status-badge status-upcoming">Upcoming</span>
+                                <i class="fa-solid fa-chevron-down chevron"></i>
+                            </div>
+                        </div>
+                        <div class="meeting-body">
+                            <p style="color: var(--text-muted); font-size: 0.9rem; font-style: italic;">Materi belum tersedia.</p>
+                        </div>
+                    </div>
+
+                    <div class="meeting-card">
+                        <div class="meeting-header" onclick="toggleMeeting(this)">
+                            <div class="meeting-header-left">
+                                <div class="meeting-icon" style="opacity: 0.5;">5</div>
+                                <div style="opacity: 0.7;">
+                                    <div class="meeting-title">PERTEMUAN 5: Strategi Pelaksanaan Pelatihan</div>
+                                    <div class="meeting-meta"><i class="fa-regular fa-calendar"></i> 15 Mar 2026</div>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <span class="status-badge status-upcoming">Upcoming</span>
+                                <i class="fa-solid fa-chevron-down chevron"></i>
+                            </div>
+                        </div>
+                        <div class="meeting-body"><p style="color: var(--text-muted); font-size: 0.9rem; font-style: italic;">Materi belum tersedia.</p></div>
+                    </div>
+
+                    <div class="meeting-card">
+                        <div class="meeting-header" onclick="toggleMeeting(this)">
+                            <div class="meeting-header-left">
+                                <div class="meeting-icon" style="opacity: 0.5;">6</div>
+                                <div style="opacity: 0.7;">
+                                    <div class="meeting-title">PERTEMUAN 6: Evaluasi Program Pelatihan</div>
+                                    <div class="meeting-meta"><i class="fa-regular fa-calendar"></i> 22 Mar 2026</div>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <span class="status-badge status-upcoming">Upcoming</span>
+                                <i class="fa-solid fa-chevron-down chevron"></i>
+                            </div>
+                        </div>
+                        <div class="meeting-body"><p style="color: var(--text-muted); font-size: 0.9rem; font-style: italic;">Materi belum tersedia.</p></div>
+                    </div>
+
+                     <div class="meeting-card">
+                        <div class="meeting-header" onclick="toggleMeeting(this)">
+                            <div class="meeting-header-left">
+                                <div class="meeting-icon" style="opacity: 0.5;">7</div>
+                                <div style="opacity: 0.7;">
+                                    <div class="meeting-title">PERTEMUAN 7: Asesmen Kompetensi Peserta</div>
+                                    <div class="meeting-meta"><i class="fa-regular fa-calendar"></i> 29 Mar 2026</div>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <span class="status-badge status-upcoming">Upcoming</span>
+                                <i class="fa-solid fa-chevron-down chevron"></i>
+                            </div>
+                        </div>
+                        <div class="meeting-body"><p style="color: var(--text-muted); font-size: 0.9rem; font-style: italic;">Materi belum tersedia.</p></div>
+                    </div>
+
+                    <div class="meeting-card">
+                        <div class="meeting-header" onclick="toggleMeeting(this)">
+                            <div class="meeting-header-left">
+                                <div class="meeting-icon" style="opacity: 0.5;">8</div>
+                                <div style="opacity: 0.7;">
+                                    <div class="meeting-title">PERTEMUAN 8: Studi Kasus: Pelatihan TI di Sekolah</div>
+                                    <div class="meeting-meta"><i class="fa-regular fa-calendar"></i> 5 Apr 2026</div>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <span class="status-badge status-upcoming">Upcoming</span>
+                                <i class="fa-solid fa-chevron-down chevron"></i>
+                            </div>
+                        </div>
+                        <div class="meeting-body"><p style="color: var(--text-muted); font-size: 0.9rem; font-style: italic;">Materi belum tersedia.</p></div>
+                    </div>
+
+                    <div class="meeting-card">
+                        <div class="meeting-header" onclick="toggleMeeting(this)">
+                            <div class="meeting-header-left">
+                                <div class="meeting-icon" style="opacity: 0.5;">9</div>
+                                <div style="opacity: 0.7;">
+                                    <div class="meeting-title">PERTEMUAN 9: Presentasi Akhir & UAS</div>
+                                    <div class="meeting-meta"><i class="fa-regular fa-calendar"></i> 12 Apr 2026</div>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <span class="status-badge status-upcoming">Upcoming</span>
+                                <i class="fa-solid fa-chevron-down chevron"></i>
+                            </div>
+                        </div>
+                        <div class="meeting-body"><p style="color: var(--text-muted); font-size: 0.9rem; font-style: italic;">Materi belum tersedia.</p></div>
+                    </div>
+
+                </div>
+
+                <!-- Right Sidebar -->
+                <aside class="detail-sidebar">
+                    
+                    <!-- Course Progress Card -->
+                    <div class="detail-card">
+                        <div class="detail-card-header">
+                            <i class="fa-solid fa-chart-simple"></i> Course Progress
+                        </div>
+                        <div class="detail-card-body">
+                            <div class="progress-ring-container">
+                                <!-- SVG Circle Progress -->
+                                <svg width="120" height="120" viewBox="0 0 120 120">
+                                    <circle class="progress-ring-bg" cx="60" cy="60" r="54" fill="transparent" stroke-width="8"></circle>
+                                    <circle class="progress-ring-fill" cx="60" cy="60" r="54" fill="transparent" stroke-width="8" 
+                                        stroke-dasharray="339.292" stroke-dashoffset="225.195"></circle>
+                                </svg>
+                                <div class="progress-text">33%</div>
+                                <div class="progress-label">2 of 6 Tasks Completed</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Course Details Card -->
+                    <div class="detail-card">
+                        <div class="detail-card-header">
+                            <i class="fa-solid fa-circle-info"></i> Course Details
+                        </div>
+                        <div class="detail-card-body">
+                            <div class="info-row">
+                                <i class="fa-solid fa-user-tie"></i>
+                                <div><span class="info-label">Dosen:</span>Prof. Dr. Ahmad Fauzi, M.Pd.</div>
+                            </div>
+                            <div class="info-row">
+                                <i class="fa-solid fa-building-columns"></i>
+                                <div><span class="info-label">Fakultas:</span>FKIP</div>
+                            </div>
+                            <div class="info-row">
+                                <i class="fa-solid fa-graduation-cap"></i>
+                                <div><span class="info-label">Program Studi:</span>Pendidikan Informatika</div>
+                            </div>
+                            <div class="info-row">
+                                <i class="fa-solid fa-star"></i>
+                                <div><span class="info-label">SKS:</span>3 SKS</div>
+                            </div>
+                            <div class="info-row">
+                                <i class="fa-solid fa-users"></i>
+                                <div><span class="info-label">Peserta:</span>42 Mahasiswa</div>
+                            </div>
+                        </div>
+                    </div>
+
+                </aside>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script>
+        // Toggle Sidebar for Mobile
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            sidebar.classList.toggle('active');
+        }
+
+        // Toggle Dropdown Submenus in Sidebar
+        function toggleSubmenu(element) {
+            const parent = element.parentElement;
+            parent.classList.toggle('open');
+        }
+
+        // Toggle Meeting Accordion
+        function toggleMeeting(element) {
+            const card = element.parentElement;
+            // Close other open cards if you want single-open behavior
+            // document.querySelectorAll('.meeting-card.open').forEach(el => { if(el !== card) el.classList.remove('open'); });
+            card.classList.toggle('open');
+        }
+
+        // Custom Toast Notification
+        function showToast(message) {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.style.cssText = "background: white; padding: 15px 20px; border-radius: 8px; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1); border-left: 4px solid var(--primary); margin-top: 10px; display: flex; align-items: center; gap: 12px; animation: slideIn 0.3s ease; max-width: 300px;";
+            toast.innerHTML = `<i class="fa-solid fa-circle-info" style="color: var(--primary);"></i> <span>${message}</span>`;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateX(100%)';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // Close sidebar on outside click (Mobile)
+        document.addEventListener('click', function(event) {
+            const sidebar = document.getElementById('sidebar');
+            const toggleBtn = document.querySelector('.toggle-sidebar');
+            if (window.innerWidth <= 768) {
+                if (!sidebar.contains(event.target) && !toggleBtn.contains(event.target) && sidebar.classList.contains('active')) {
+                    sidebar.classList.remove('active');
+                }
+            }
+        });
+    </script>
+</body>
+</html>
